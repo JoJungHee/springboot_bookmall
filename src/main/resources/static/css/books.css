@@ -1,0 +1,187 @@
+/* books.html */
+.nav-link:hover {
+	text-decoration: underline;
+	font-weight: bold;
+}
+.a-logo { 
+	text-decoration: none;
+	color: black;
+}
+.a-id { 
+	color: mediumblue;
+	font-weight: bold;
+}
+.one-line {
+	display: inline-block;
+}
+.t-h {
+	height: 50px;
+}
+.d-h {
+	text-align: justify;
+	height: 150px;
+	overflow: auto;
+	padding: 5px;
+}
+.img-1 { 
+	height: 45%;
+	width: 100%;
+}
+.b-mark1 { 
+	font-size: 1.5em;
+	font-weight: bold;
+	margin-bottom: 20px; 
+}
+
+.d-slick { width: 100%; height: 330px; border: 1px solid lightgray;}
+.slider2 { margin-top: 10px;}
+.slider2 img { width: 220px; height: 300px;}
+/* slick의 버튼 */
+.slick-prev, .slick-next { width: 20px; height: 20px; background-color: light-gray; border-radius: 50%;}
+
+/* ##################################################################################### */
+/* book.html */
+.left-content { 
+	height: 650px;
+}
+.img-2 {
+	height: 90%;
+	width: 100%;
+}
+.d-details { 
+	font-size: 1.1em;
+}
+.d-details > p {
+	margin-bottom: 15px;
+}
+.d-details > p > b {
+	display: inline-block;
+	width: 100px;
+}
+.d-details > p span {
+	display: inline-block;
+	margin-left: 30px;
+}
+.d-details a {
+	color: #000;
+}
+.d-details > p > a > span:hover {
+	text-decoration: underline;
+	font-weight: bold;
+}
+.d-btns { 
+	margin-top: 70px;
+}
+.bottom-content { 
+	padding: 20px;
+}
+.bottom-content > .h-d { 
+	margin-bottom: 30px;
+}
+.bottom-content > .p-d1 > a { 
+	font-size: 1.25em;
+	font-weight: bold;
+	color: dimgray;
+	text-decoration: none;
+}
+.bottom-content > .p-d1 > a:hover {
+	text-decoration: underline;
+}
+.bottom-content > .p-d2 {
+	text-align: justify;
+	font-size: 1.2em;
+	line-height: 250%;
+}
+.bottom-content2 {
+	text-align: center;
+}
+.bottom-content2 > img { 
+	width: 80%;
+}
+.o-quantity { 
+	width: 80px;
+	display: inline-block;
+	text-align: right;
+}
+
+/* 리뷰 모달*/
+.m-line {
+	border-style: none;
+}
+
+.m-f .btn {
+	width: 130px;
+	height: 45px;
+	margin: 10px;
+}
+
+.r-book {
+	background-color: aliceblue;
+}
+
+.img-review {
+	width: 100px;
+}
+
+.m-book1, .m-book2 {
+	display: inline-block;
+}
+
+.m-book1 {
+	width: 5%;
+}
+
+.m-book2 {
+	width: 95%;
+	font-size: 0.85em;
+	margin-left: 100px;
+	padding-top: 10px;
+}
+
+.r-1, .r-2 {
+	display: inline-block;
+	
+}
+
+.r-2 {
+	margin-right: 10px;
+	font-weight: bold;
+	color: crimson;	
+}
+
+.d-r-1 {
+	font-weight: bold;
+	font-size: 1.05em;
+}
+
+.d-r-2 {
+	font-size: 0.9em; 
+}
+
+.d-r-3 {
+	font-size: 0.95em;
+	height: 104px;
+	padding: 10px;
+	text-align: justify;
+	overflow: hidden;
+	/*border: 1px solid lightgray;*/
+}
+
+.a-r-4 {
+	display: none;
+}
+
+/* ##################################################################################### */
+/* addBook.html */
+.a-lang {
+	color: black;
+	text-decoration: none;
+	font-size: 0.9em;
+}
+
+
+
+
+
+
+

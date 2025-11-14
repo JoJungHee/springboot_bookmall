@@ -1,0 +1,362 @@
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>도서상세정보</title>
+	<!-- css, js 링크 -->
+	<th:block th:replace="~{/module/link.html}"></th:block>
+</head>
+<body>
+<div class="container py-4">
+	<!-- 헤더 -->
+	<th:block th:replace="~{/module/top.html}"></th:block>
+	
+	<!-- 본문 상단 -->
+	<div class="p-5 mb-4 bg-body-tertiary rounded-3">
+		<div class="container-fluid py-5">
+			<h1 class="display-5 fw-bold">도서 정보</h1>
+			<p class="col-md-8">BookMarket</p>
+		</div>
+	</div>
+	<!-- 본문 내용 1 -->
+	<div class="row align-items-md-stretch">
+		<!-- 상단 : 왼쪽 -->
+		<!-- 아래쪽에 썸네일 이미지를 추가할 것 -->
+		<div class="col-md-4 me-5 text-center left-content">
+			<img th:src="|/BookMarket/images/${book.fileName}|" class="mb-2 mt-3 img-2">
+			<!-- 이미지 다운로드 -->
+			<div>
+				<a th:href="@{|/books/download?file=${book.fileName}|}" class="nav-link">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+					  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+					  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+					</svg>
+				</a>
+			</div>
+		</div>
+		<!-- 상단 : 오른쪽 -->
+		<div class="col-md-7 ms-5 mt-3">
+			<h2 th:text="${book.title}" class="fw-bold mb-5"></h2>
+			
+			<div class="d-details">
+				<p><b>도서코드</b> : <span class="badge text-bg-info">[[${book.bookId}]]</span></p>
+				<p><b>저자</b> : <a th:href="@{|/books/state?state=author&keyword=${book.author}|}"><span>[[${book.author}]]</span></a></p>
+				<p><b>출판사</b> : <a th:href="@{|/books/state?state=publisher&keyword=${book.publisher}|}"><span>[[${book.publisher}]]</span></a></p>
+				<p><b>출판일</b> : <span>[[${book.releaseDate}]]</span></p>
+				<p><b>도서분류</b> : <a th:href="@{|/books/state?state=category&keyword=${book.category}|}"><span>[[${book.category}]]</span></a></p>
+				<p><b>도서상태</b> : <a th:href="@{|/books/state?state=bookCondition&keyword=${book.bookCondition}|}"><span>[[${book.bookCondition}]]</span></a></p>
+				<p><b>재고수</b> : <span>[[${#numbers.formatInteger(book.stock,3,'COMMA')}]]권</span></p>
+				<p><b>정가</b> : <span class="text-danger">[[${#numbers.formatInteger(book.price,3,'COMMA')}]]원</span></p>
+				<p><b>주문수량</b> : <input type="number" id="quantity" class="form-control ms-4 o-quantity" value="1" min="1" max="100"></p>
+			</div>
+			
+			<div class="d-btns">
+				<form method="post" name="addCartForm">
+					<!-- PUT 방식 설정, @PutMapping으로 받아서 처리 -->
+					<input type="hidden" name="_method" value="put">
+					
+					<!-- 도서주문, 장바구니에서 사용 -->
+					<input type="hidden" id="bookId" th:value="${book.bookId}">
+					<input type="hidden" id="memberId" sec:authorize="isAuthenticated()" th:value="${#authentication.getPrincipal().getUsername()}">
+					
+					<!--
+					<a th:href="@{|/order/${#authentication.getPrincipal().getUsername()}/${book.bookId}|}" 
+						class="btn btn-success me-3" role="button">도서주문 &raquo;</a>
+					-->
+					<a sec:authorize="isAuthenticated()" id="btnOrderAdd" class="btn btn-success me-3">
+						도서주문 &raquo;
+					</a>
+					
+					<a sec:authorize="isAuthenticated()" id="btnCartAdd" class="btn btn-primary me-3">
+						장바구니 &raquo;
+					</a>
+					<a sec:authorize="isAnonymous()" th:href="|javascript:alert('로그인을 해주세요.')|" class="btn btn-primary me-3" role="button">
+						장바구니 &raquo;
+					</a>
+					<a th:href="@{/books}" class="btn btn-secondary" role="button">도서목록 &raquo;</a>
+				</form>	
+			</div>
+		</div>
+	</div>
+	
+	<hr>
+	<!-- 본문 내용 2 -->
+	<div class="row align-items-md-stretch mt-5">
+		<div class="col-md-12 bottom-content">
+			<h4 class="fw-bold h-d">[[${book.title}]]</h4>
+			<p class="p-d1">
+				<a th:href="@{|/books/state?state=author&keyword=${book.author}|}">[[${book.author}]]</a> | 
+				<a th:href="@{|/books/state?state=publisher&keyword=${book.publisher}|}">[[${book.publisher}]]</a></p>
+			<p class="p-d2">[[${book.description}]]</p>
+		</div>
+		<div class="col-md-12 bottom-content2">
+			<img th:src="|/BookMarket/images/${book.fileName}|">
+		</div>
+	</div>
+	
+	<!-- carousel(slider) : slick - 관련 상품 (제목, 저자, 상품분류 별로 5개씩 관련 상품) -->
+	<div class="row align-items-md-stretch text-center mt-5">
+		<div class="col-md-4 text-start b-mark1 d-flex align-items-center">
+			<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-journal-richtext me-2" viewBox="0 0 16 16">
+			  <path d="M7.5 3.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0m-.861 1.542 1.33.886 1.854-1.855a.25.25 0 0 1 .289-.047L11 4.75V7a.5.5 0 0 1-.5.5h-5A.5.5 0 0 1 5 7v-.5s1.54-1.274 1.639-1.208M5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+			  <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+			  <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
+			</svg>
+			관련 상품
+		</div>
+		<div class="d-slick">
+			<div class="slider2">
+				<div th:each="s : ${sliderList3}">
+					<a th:href="@{|/books/book/${s.bookId}|}"><img th:src="|/BookMarket/images/${s.fileName}|"></a>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<!-- 상품 후기 (리뷰) : SBB 활용 -->
+	<div class="row align-items-md-stretch mt-5">
+		<div class="row col-md-12 mt-2">
+			<div class="d-flex align-items-center col-md-6 text-start">
+				<img th:src="@{/icons/review1.png}" width="32px" class="ms-4">
+				<span class="fw-bold fs-5 ms-3">상품 리뷰 (건)</span>
+			</div>
+			<div class="col-md-6 text-end">
+				<!-- Button trigger modal -->
+				<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">
+				  리뷰 작성
+				</button>
+ 
+				<!-- Modal start 1: 로그인 했을 때 실행 - 리뷰 작성 -->
+				<div sec:authorize="isAuthenticated()" class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+					<div class="modal-dialog">
+						<div class="modal-content">
+							<div class="modal-header">
+								<img th:src="@{/icons/review1.png}" class="me-3">
+					      		<h1 class="modal-title fs-5" id="exampleModalLabel">리뷰 작성</h1>
+					      		<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				      		</div>
+					  
+							<!-- 리뷰 작성 폼-->
+							<form th:action="@{/review/add}" method="post">
+								<input sec:authorize="isAuthenticated()" type="hidden" name="writer.memberId" th:value="${#authentication.getPrincipal().getUsername()}">
+								<input type="hidden" name="bookId" th:value="${book.bookId}">
+								<input type="hidden" name="rating" class="live-rating-2" value="">
+								<div class="modal-body">
+									<!-- 상품 정보 -->
+									<div class="mb-3 p-2 d-flex r-book">
+										<div class="justify-content-start align-self-start m-book1">
+											<img th:src="|/BookMarket/images/${book.fileName}|" class="img-review">
+										</div>
+										
+										<div class="justify-content-start align-self-start m-book2">
+											<div class="mb-2 text-start fw-bold">
+												<span>[[${book.title}]]</span>
+											</div>
+											<div class="mb-2 text-start">
+												<span>[[${book.author}]] 저</span> |
+											</div>
+											<div class="mb-4 text-start">
+												<span>[[${book.publisher}]] 출판사</span>
+											</div>
+											<div class="text-start">
+												<span class="my-rating-4 r-1"></span>
+												<span class="live-rating r-2"></span>
+											</div>
+											
+										</div>
+									</div>
+									
+									<!-- 리뷰 제목 -->
+									<div class="mb-3">
+										<label for="subject" class="col-form-label d-flex align-items-start">리뷰 제목</label>
+										<input type="text" name="subject" id="subject" class="form-control" placeholder="제목은 2~200글자 사이로 입력해 주세요.">
+									</div>
+									<!-- 리뷰 내용 -->
+									<div class="m-content">
+										<label for="content" class="col-form-label d-flex align-items-start">리뷰 내용</label>
+										<textarea name="content" id="content" class="form-control" rows="5" placeholder="내용은 2~2000글자 사이로 입력해 주세요."></textarea>
+									</div>
+								</div>
+								
+								<div class="modal-footer d-flex align-items-center">
+									<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">작성 취소</button>
+									<button type="submit" class="btn btn-primary">작성 완료</button>
+								</div>
+							</form>
+							<!-- 리뷰 작성 폼-->
+							
+						</div>
+					</div>
+				</div>
+				<!-- Modal End 1 -->
+				
+				
+				<!-- Modal start 2: 로그인하지 않았을 때 실행 - 로그인 페이지로 이동 -->
+				<div sec:authorize="isAnonymous()" class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+				  <div class="modal-dialog modal-dialog-centered">
+				    <div class="modal-content py-3">
+				      <div class="modal-header align-self-center m-line m-h">
+				        <h5 class="modal-title" id="exampleModalLabel">로그인 후 이용가능합니다.</h5>
+				        <!--<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>-->
+				      </div>
+				      <div class="modal-body align-self-center m-line">
+				        로그인 페이지로 이동하겠습니까?
+				      </div>
+				      <div class="modal-footer align-self-center m-line m-f">
+				        <a class="btn btn-secondary" data-bs-dismiss="modal">취소</a>
+				        <a th:href="@{/login}" class="btn btn-primary">확인</a>
+				      </div>
+				    </div>
+				  </div>
+				</div>
+				<!-- Modal End 2 -->
+			</div>
+		</div>
+	</div>
+	
+	<!-- 리뷰 목록  -->
+	<div class="row col-md-8 mt-5">
+		<div th:each="review : ${reviewList}" class="">
+			<div class="row col-md-12">
+				<div class="d-r-1 mb-2">
+					[[${review.subject}]]
+				</div>
+				<div class="d-r-2 mb-2 text-secondary">
+					<span class="mx-2">
+						<span th:if="${review.rating == 5}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 4.5}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star2.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 4}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 3.5}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star2.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 3}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 2.5}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star2.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 2}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 1.5}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star2.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 1}">
+							<img th:src="@{/icons/star1.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 0.5}">
+							<img th:src="@{/icons/star2.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+						
+						<span th:if="${review.rating == 0}">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+							<img th:src="@{/icons/star3.png}" width="16">
+						</span>
+					</span> | 
+					<span class="mx-2">
+						[[${review.writer.memberId}]]
+					</span> | 
+					<span class="mx-2">
+						[[${review.createDate}]]
+					</span>
+				</div>
+				<div class="d-r-3 mb-2">
+					[[${review.content}]]
+				</div>
+				
+			</div>
+			<div class="container d-flex flex-wrap justify-content-center">
+				<div class="col-md-4 me-lg-auto">
+					<div class="mb-2">
+						<a class="a-r-3 btn text-secondary">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-down-circle" viewBox="0 0 16 16">
+								<path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8m15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.5 4.5a.5.5 0 0 0-1 0v5.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293z"/>
+							</svg>
+							펼치기
+						</a>
+						<a class="a-r-4 btn text-primary">
+							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-up-circle" viewBox="0 0 16 16">
+								<path fill-rule="evenodd" d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8m15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-7.5 3.5a.5.5 0 0 1-1 0V5.707L5.354 7.854a.5.5 0 1 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 5.707z"/>
+							</svg>
+							접기
+						</a>
+					</div>
+				</div>
+				
+				<div class="col-md-4 text-end">
+					<a class="btn btn-sm btn-outline-danger">
+						<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" class="bi bi-suit-heart" viewBox="0 0 16 16">
+						  <path d="m8 6.236-.894-1.789c-.222-.443-.607-1.08-1.152-1.595C5.418 2.345 4.776 2 4 2 2.324 2 1 3.326 1 4.92c0 1.211.554 2.066 1.868 3.37.337.334.721.695 1.146 1.093C5.122 10.423 6.5 11.717 8 13.447c1.5-1.73 2.878-3.024 3.986-4.064.425-.398.81-.76 1.146-1.093C14.446 6.986 15 6.131 15 4.92 15 3.326 13.676 2 12 2c-.777 0-1.418.345-1.954.852-.545.515-.93 1.152-1.152 1.595zm.392 8.292a.513.513 0 0 1-.784 0c-1.601-1.902-3.05-3.262-4.243-4.381C1.3 8.208 0 6.989 0 4.92 0 2.755 1.79 1 4 1c1.6 0 2.719 1.05 3.404 2.008.26.365.458.716.596.992a7.6 7.6 0 0 1 .596-.992C9.281 2.049 10.4 1 12 1c2.21 0 4 1.755 4 3.92 0 2.069-1.3 3.288-3.365 5.227-1.193 1.12-2.642 2.48-4.243 4.38z"/>
+						</svg>
+					</a>
+					<a class="btn btn-sm btn-outline-primary ms-2  me-4">
+						댓글
+					</a>	
+				</div>
+			</div>
+			<hr>
+		</div>
+	</div>
+	
+	<!-- 푸터 -->
+	<th:block th:replace="~{/module/bottom.html}"></th:block>
+</div>
+</body>
+</html>

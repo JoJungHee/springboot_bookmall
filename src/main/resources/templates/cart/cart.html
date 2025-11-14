@@ -1,0 +1,161 @@
+<html>
+<head>
+	<meta charset="utf-8">
+	<title>장바구니</title>
+	<th:block th:replace="~{/module/link.html}"></th:block>
+</head>
+<body>
+<div class="container py-4">
+	<!-- 헤더 -->
+	<th:block th:replace="~{/module/top.html}"></th:block>
+	
+	<!-- 본문 상단 -->
+	<div class="p-5 mb-4 bg-warning-subtle rounded-3">
+		<div class="container-fluid py-5">
+			<h1 class="display-5 fw-bold">장바구니</h1>
+			<p class="col-md-8">BookMarket</p>
+		</div>
+	</div>
+	<!-- 본문 내용 -->
+	<div class="row align-items-md-stretch">
+		<div th:if="${cart != null && #lists.size(itemList) != 0}" class="col-md-6 fw-bold text-start fs-5">
+			총액 : [[${#numbers.formatInteger(cart.totalPrice,3,'COMMA')}]]원
+		</div>
+		<div class="col-md-6 text-end" th:if="${#lists.size(itemList) > 0}">
+			<form method="post" name="deleteCartAllForm">
+				<!-- DELETE 방식 설정, @DeleteMapping에서 받아서 처리 -->
+				<input type="hidden" name="_method" value="delete">
+				<a sec:authorize="isAuthenticated()" th:href="|javascript:removeCartAll('${#authentication.getPrincipal().getUsername()}')|" class="btn btn-danger">전체 삭제</a>
+				<a sec:authorize="isAuthenticated()" th:href="@{|/order/${#authentication.getPrincipal().getUsername()}|}" class="btn btn-success ms-2">전체 주문</a>
+			</form>
+		</div>
+			
+		<div class="pt-2">
+			<table class="table table-hover">
+				<tr>
+					<th width="7%">
+						<input type="checkbox" name="cartChkAll" class="cartChkAll"> 전체
+					</th>
+					<th width="11%">도서ID</th>
+					<th width="40%" colspan="2">도서명</th>
+					<th width="8%" class="text-end">가격</th>
+					<th width="14%" class="text-end">수량</th>
+					<th width="8%" class="text-end">소계</th>
+					<th width="12%" class="text-center">비고</th>
+				</tr>
+				
+				<form method="post" name="deleteCartForm">
+					<!-- DELETE 방식 설정, @DeleteMapping으로 받아서 처리 -->
+					<input type="hidden" name="_method" value="delete">	
+					<div th:if="${cart != null}">
+						<!-- ############################################################ -->
+						<!-- 정렬되지 않은 itemList -->
+						<!--<div th:each="item : ${cart.cartItems}">-->
+						<!-- id의 역순(최근순)으로 정렬한 itemList -->
+						<input type="hidden" id="memberId" th:value="${#authentication.getPrincipal().getUsername()}">
+						<input type="hidden" id="cartId" th:value="${cart.cartId}">
+						<input type="hidden" id="pageNum" th:value=${pageNum}>
+						<div th:each="item : ${itemList}">
+							<input type="hidden" class="cartBookId" th:value="${item.book.bookId}">
+							<input type="hidden" class="price" th:value="${item.book.price}">
+							<tr>
+								<td>
+									<input type="checkbox" name="cartChkOne" class="cartChkOne">
+								</td>
+								<td>[[${item.book.bookId}]]</td>
+								<td width="6%">
+									<a th:href="@{|/books/book/${item.book.bookId}|}"><img th:src="|/BookMarket/images/${item.book.fileName}|" height="80"></a>
+								</td>
+								<td width="34%">
+									<a th:href="@{|/books/book/${item.book.bookId}|}" class="nav-link">[[${item.book.title}]]</a>
+								</td>
+								<td class="text-end">[[${#numbers.formatInteger(item.book.price,3,'COMMA')}]]</td>
+								<td class="text-end">
+									<input type="number" min="1" max="100" name="quantity" class="form-control ms-5 i-quantity" th:value="${item.quantity}">
+									<a class="btn badge text-bg-warning nav-link p-2 btnQuantity">변경</a>
+								</td>
+								<td class="text-end">[[${#numbers.formatInteger(item.allPrice,3,'COMMA')}]]</td>
+								<td class="text-center">			
+									<a th:href="|javascript:removeCartOne('${item.book.bookId}', '${cart.cartId}', '${#authentication.getPrincipal().getUsername()}')|" class="badge text-bg-danger nav-link p-2 me-2">삭제</a>
+									<a th:href="@{|/order/${#authentication.getPrincipal().getUsername()}/${item.book.bookId}|}" class="badge text-bg-success nav-link p-2">주문</a>
+								</td>
+							</tr>
+						</div>
+					<!-- ############################################################ -->
+					</form>
+				</div>					
+			</table>
+			<div class="text-end me-4">
+				<div th:if="${#lists.size(itemList) == 0}" class="fs-5 text-center">
+					장바구니에 담긴 상품이 없습니다. 
+				</div>
+			</div>
+		</div>
+		
+		<!-- 페이지 정보 -->
+		<div class="container d-flex flex-wrap justify-content-center">
+			<span class="d-flex align-items-center mb-3 mb-lg-0 me-lg-auto">[[${totalItems}]]건</span>
+			<span class="align-self-center">[[${pageNum}]] page / [[${totalPages}]] page</span>
+		</div>	
+
+	</div>
+	
+	<!-- 페이징 처리 -->
+	<div th:if="${totalPages > 1}">
+		<ul class="pagination justify-content-center">
+			
+			<!-- 처음 페이지 -->
+			<li th:classappend="${pageNum <= 1} ? 'disabled'" class="page-item">
+				<a th:href="@{|/cart/member/${#authentication.getPrincipal().getUsername()}?pageNum=1|}" class="page-link" title="처음">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" fill="currentColor" class="bi bi-caret-left-fill" viewBox="0 0 16 16">
+					  <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z"/>
+					</svg>
+				</a>
+			</li>
+			
+			<!-- 이전 페이지 -->
+			<li th:classappend="${pageNum <= 1} ? 'disabled'" class="page-item">
+				<a th:href="@{|/cart/member/${#authentication.getPrincipal().getUsername()}?pageNum=${pageNum-1}|}"  class="page-link" title="이전">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" fill="currentColor" class="bi bi-caret-left" viewBox="0 0 16 16">
+					  <path d="M10 12.796V3.204L4.519 8zm-.659.753-5.48-4.796a1 1 0 0 1 0-1.506l5.48-4.796A1 1 0 0 1 11 3.204v9.592a1 1 0 0 1-1.659.753"/>
+					</svg>
+				</a>
+			</li>
+			
+			<!-- 페이지 번호 -->
+			<li th:each="i : ${#numbers.sequence(startPage, endPage)}"
+				th:if="${i <= totalPages}" 
+				th:classappend="${i == pageNum} ? 'active'" class="page-item">
+				<a th:text="${i}" th:if="${i != pageNum}" th:href="@{|/cart/member/${#authentication.getPrincipal().getUsername()}?pageNum=${i}|}" class="page-link"></a>
+				<span th:text="${i}" th:if="${i == pageNum}" class="page-link"></span>
+			</li>
+			
+			<!-- 다음 페이지 -->
+			<li th:classappend="${pageNum >= totalPages} ? 'disabled'" class="page-item">
+				<a th:href="@{|/cart/member/${#authentication.getPrincipal().getUsername()}?pageNum=${pageNum+1}|}" class="page-link" title="다음">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" fill="currentColor" class="bi bi-caret-right" viewBox="0 0 16 16">
+					  <path d="M6 12.796V3.204L11.481 8zm.659.753 5.48-4.796a1 1 0 0 0 0-1.506L6.66 2.451C6.011 1.885 5 2.345 5 3.204v9.592a1 1 0 0 0 1.659.753"/>
+					</svg>
+				</a>
+			</li>
+			
+			<!-- 끝 페이지 -->
+			<li th:classappend="${pageNum >= totalPages} ? 'disabled'" class="page-item">
+				<a th:href="@{|/cart/member/${#authentication.getPrincipal().getUsername()}?pageNum=${totalPages}|}" class="page-link" title="끝">
+					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">
+					  <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
+					</svg>
+				</a>
+			</li>
+		</ul>
+	</div>
+	
+	<div class="col-md-12 text-end">
+		<a th:href="@{/books}" class="btn btn-secondary pt">&laquo; 쇼핑계속하기</a>
+	</div>
+
+	<!-- 푸터 -->
+	<th:block th:replace="~{/module/bottom.html}"></th:block>
+</div>
+</body>
+</html>

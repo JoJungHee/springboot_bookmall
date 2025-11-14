@@ -1,0 +1,11 @@
+/* carthtml */
+.t-quantity { 
+	padding-left: 30px;
+}
+.i-quantity { 
+	width: 60px;
+	height: 30px;
+	font-size: 0.9em;
+	text-align: right;
+	display: inline-block;
+}
